@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dispositivos Electromagnéticos – Proyecto de Aula</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-light: #ccfbf1;
+      --teal-mid: #14b8a6;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --slate: #0f172a;
+      --slate-2: #1e293b;
+      --slate-3: #334155;
+      --text-muted: #94a3b8;
+      --white: #ffffff;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Space Grotesk', sans-serif; background: var(--slate); color: var(--white); line-height: 1.7; overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(15,23,42,0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--teal-mid); }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.82rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--teal-mid); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding: 6rem 2rem 4rem;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(13,148,136,0.18) 0%, transparent 70%),
+                  linear-gradient(180deg, #0f172a 0%, #0a1628 100%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(13,148,136,0.06) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(13,148,136,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content { position: relative; text-align: center; max-width: 880px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(13,148,136,0.15); border: 1px solid rgba(13,148,136,0.3);
+      color: var(--teal-mid); font-size: 0.78rem; font-weight: 600;
+      padding: 0.4rem 1rem; border-radius: 99px; margin-bottom: 2rem;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 800;
+      line-height: 1.05; letter-spacing: -2px;
+      animation: fadeUp 0.7s ease 0.1s both;
+    }
+    .hero-title span { color: var(--teal-mid); }
+    .hero-subtitle {
+      margin-top: 1.5rem; color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 400;
+      animation: fadeUp 0.7s ease 0.2s both;
+    }
+
+    /* voz propia en hero */
+    .hero-voice {
+      margin-top: 2rem;
+      background: rgba(13,148,136,0.08);
+      border: 1px solid rgba(13,148,136,0.2);
+      border-left: 4px solid var(--teal-mid);
+      border-radius: 12px;
+      padding: 1.2rem 1.6rem;
+      text-align: left;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      line-height: 1.75;
+      animation: fadeUp 0.7s ease 0.25s both;
+    }
+    .hero-voice strong { color: var(--teal-mid); }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;
+      margin-top: 3rem; animation: fadeUp 0.7s ease 0.3s both;
+    }
+    .hero-stat {
+      text-align: center; background: rgba(30,41,59,0.7);
+      border: 1px solid var(--card-border); padding: 1.2rem 1.8rem;
+      border-radius: 16px; backdrop-filter: blur(8px);
+    }
+    .hero-stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--teal-mid); line-height: 1; }
+    .hero-stat-label { color: var(--text-muted); font-size: 0.78rem; margin-top: 0.3rem; }
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      color: var(--text-muted); font-size: 0.78rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint::after { content: "▼"; font-size: 0.7rem; }
+
+    /* SECTIONS */
+    section { padding: 6rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; color: var(--teal-mid); margin-bottom: 0.6rem; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 0.9rem; }
+    .section-desc { color: var(--text-muted); max-width: 680px; font-size: 0.97rem; margin-bottom: 3rem; }
+
+    /* voz propia en secciones */
+    .voz {
+      background: rgba(13,148,136,0.07);
+      border: 1px solid rgba(13,148,136,0.18);
+      border-left: 4px solid var(--teal-mid);
+      border-radius: 12px;
+      padding: 1.2rem 1.6rem;
+      font-size: 0.93rem;
+      color: #cbd5e1;
+      line-height: 1.75;
+      margin-bottom: 2.5rem;
+    }
+    .voz strong { color: var(--white); }
+    .voz em { color: var(--teal-mid); font-style: normal; font-weight: 600; }
+
+    /* ABOUT */
+    #about { background: var(--slate-2); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .about-card {
+      background: var(--slate); border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 2rem;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .about-card:hover { transform: translateY(-4px); border-color: var(--teal); }
+    .about-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+    .about-card h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .about-card p { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* BENEFITS */
+    #benefits { background: var(--slate); }
+    .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .benefit-card {
+      background: linear-gradient(135deg, rgba(34,197,94,0.07) 0%, rgba(13,148,136,0.07) 100%);
+      border: 1px solid rgba(34,197,94,0.18); border-radius: 20px; padding: 1.8rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .benefit-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(34,197,94,0.08); }
+    .benefit-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.1rem;
+    }
+    .benefit-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .benefit-card p { color: var(--text-muted); font-size: 0.87rem; line-height: 1.65; }
+
+    /* RISKS */
+    #risks { background: var(--slate-2); }
+    .risks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .risk-card {
+      background: linear-gradient(135deg, rgba(239,68,68,0.07) 0%, rgba(245,158,11,0.05) 100%);
+      border: 1px solid rgba(239,68,68,0.18); border-radius: 20px; padding: 1.8rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .risk-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(239,68,68,0.08); }
+    .risk-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #f59e0b);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.1rem;
+    }
+    .risk-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .risk-card p { color: var(--text-muted); font-size: 0.87rem; line-height: 1.65; }
+
+    /* ENVIRONMENT */
+    #environment { background: var(--slate); }
+    .env-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: start; }
+    .env-stat-bar { margin-bottom: 1.4rem; }
+    .env-stat-bar .label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 500; margin-bottom: 0.45rem; }
+    .env-stat-bar .label span:last-child { color: var(--teal-mid); font-weight: 700; }
+    .bar-track { height: 8px; background: var(--slate-3); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--teal-dark), var(--teal-mid)); animation: growBar 1.6s ease-out both; }
+    .env-cards { display: flex; flex-direction: column; gap: 1.1rem; }
+    .env-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 1.3rem 1.5rem; display: flex; gap: 1.1rem; align-items: flex-start; }
+    .env-card-icon { font-size: 1.7rem; flex-shrink: 0; }
+    .env-card-text h4 { font-size: 0.92rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .env-card-text p { color: var(--text-muted); font-size: 0.83rem; }
+
+    /* METHODOLOGY */
+    #methodology { background: var(--slate-2); }
+    .steps { display: flex; flex-direction: column; gap: 0; position: relative; }
+    .steps::before { content: ""; position: absolute; left: 23px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, var(--teal), transparent); }
+    .step { display: flex; gap: 2rem; align-items: flex-start; padding: 1.4rem 0; }
+    .step-num {
+      width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--teal-dark), var(--teal-mid));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem;
+      position: relative; z-index: 1; box-shadow: 0 0 0 4px var(--slate-2);
+    }
+    .step-content { padding-top: 0.5rem; }
+    .step-week { font-size: 0.72rem; color: var(--teal-mid); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.25rem; }
+    .step-content h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .step-content p { color: var(--text-muted); font-size: 0.87rem; }
+
+    /* CONCLUSIONS */
+    #conclusions { background: var(--slate); }
+    .conclusions-list { display: flex; flex-direction: column; gap: 1.2rem; }
+    .conclusion-item {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-left: 4px solid var(--teal); border-radius: 16px;
+      padding: 1.6rem 2rem; display: flex; gap: 1.5rem; align-items: flex-start;
+      transition: transform 0.2s;
+    }
+    .conclusion-item:hover { transform: translateX(6px); }
+    .conclusion-num { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--teal-mid); opacity: 0.35; flex-shrink: 0; line-height: 1; }
+    .conclusion-text h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .conclusion-text p { color: var(--text-muted); font-size: 0.87rem; line-height: 1.68; }
+
+    /* TEAM */
+    #team {
+      background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(13,148,136,0.14) 0%, transparent 70%), var(--slate-2);
+    }
+    .team-grid { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; }
+    .team-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 24px; padding: 2.5rem 2rem; text-align: center; width: 300px;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .team-card:hover { transform: translateY(-8px); box-shadow: 0 30px 60px rgba(0,0,0,0.3); }
+    .team-avatar {
+      width: 86px; height: 86px; border-radius: 50%; margin: 0 auto 1.2rem;
+      background: linear-gradient(135deg, var(--teal-dark), var(--blue));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+      border: 3px solid var(--teal-mid);
+    }
+    .team-name { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .team-role { color: var(--teal-mid); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.9rem; }
+    .team-desc { color: var(--text-muted); font-size: 0.84rem; line-height: 1.65; }
+    .team-tag { display: inline-block; background: rgba(13,148,136,0.12); border: 1px solid rgba(13,148,136,0.22); color: var(--teal-mid); font-size: 0.73rem; font-weight: 600; padding: 0.28rem 0.7rem; border-radius: 99px; margin-top: 1rem; }
+
+    /* FOOTER */
+    footer { background: var(--slate); border-top: 1px solid var(--card-border); padding: 3rem 2rem; text-align: center; }
+    .footer-logo { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--teal-mid); margin-bottom: 0.4rem; }
+    .footer-sub { color: var(--text-muted); font-size: 0.84rem; margin-bottom: 1.5rem; }
+    .footer-divider { width: 50px; height: 2px; background: var(--teal); margin: 1.4rem auto; border-radius: 2px; }
+    .footer-copy { color: var(--slate-3); font-size: 0.76rem; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-8px); } }
+    @keyframes growBar { from { width: 0%; } }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      section { padding: 4rem 1.2rem; }
+      .about-grid { grid-template-columns: 1fr; }
+      .env-layout { grid-template-columns: 1fr; }
+      .team-grid { gap: 1.5rem; }
+      .team-card { width: 100%; max-width: 320px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">⚡ DispositivosEM</div>
+  <ul class="nav-links">
+    <li><a href="#about">¿Qué son?</a></li>
+    <li><a href="#benefits">Beneficios</a></li>
+    <li><a href="#risks">Riesgos</a></li>
+    <li><a href="#environment">Impacto</a></li>
+    <li><a href="#methodology">Cómo trabajamos</a></li>
+    <li><a href="#conclusions">Conclusiones</a></li>
+    <li><a href="#team">Nosotros</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">⚡ Proyecto de Aula · Ingeniería de Sistemas · Areandina</div>
+    <h1 class="hero-title">
+      Los dispositivos<br>
+      <span>electromagnéticos</span><br>
+      un mal necesario del siglo XXI
+    </h1>
+    <p class="hero-subtitle">
+      Este es nuestro proyecto. Dos semanas investigando algo que usamos todos los días sin entenderlo de verdad.
+    </p>
+    <div class="hero-voice">
+      Somos <strong>Juan David Figueroa Bermúdez</strong> y <strong>Jhonatan Herrera Cabrera</strong>, estudiantes de Ingeniería de Sistemas. Cuando nos propusieron este proyecto, lo primero que pensamos fue en el teléfono que teníamos en el bolsillo. Lo usamos para todo: estudiar, comunicarnos, organizarnos y distraernos. Pero nunca nos habíamos preguntado de verdad qué implica eso. <em>Eso fue exactamente lo que decidimos investigar.</em>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">50M</div>
+        <div class="hero-stat-label">Ton. de residuos electrónicos/año</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">80%</div>
+        <div class="hero-stat-label">Universitarios usan móvil +5h/día</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">4%</div>
+        <div class="hero-stat-label">Emisiones CO₂ globales del sector TIC</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">60+</div>
+        <div class="hero-stat-label">Elementos del periódico en un móvil</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">Desliza para explorar</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-label">01 · Fundamentos</div>
+    <h2 class="section-title">¿Qué son los dispositivos electromagnéticos?</h2>
+    <div class="voz">
+      Esto fue lo primero que investigamos. <strong>Juan David</strong> se metió de lleno en la parte técnica —ondas, frecuencias, leyes de Maxwell— y lo que encontró nos ayudó a entender que detrás del teléfono que cargamos en el bolsillo hay física real y muy interesante. Acá va el resumen de lo que aprendimos.
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">📡</div>
+        <h3>El principio físico</h3>
+        <p>Se basan en las leyes del electromagnetismo de Maxwell y Faraday. El teléfono móvil opera mediante ondas de radiofrecuencia entre 700 MHz y 2.6 GHz para transmitir y recibir información a través de las redes de telecomunicaciones.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🔬</div>
+        <h3>Sus características clave</h3>
+        <p>Generan campos eléctricos y magnéticos, consumen energía eléctrica y están compuestos por más de 60 materiales escasos como litio, cobalto y tierras raras. Además tienen vida útil limitada, lo que genera una enorme cantidad de residuos.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🏥</div>
+        <h3>Más allá del teléfono</h3>
+        <p>Resonancias magnéticas, marcapasos, equipos de diagnóstico, GPS, vehículos eléctricos: el electromagnetismo está en prácticamente todo lo que consideramos tecnología moderna. No es solo el móvil.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">📱</div>
+        <h3>Por qué nos enfocamos en el móvil</h3>
+        <p>Porque es el dispositivo con el que más interactuamos como estudiantes universitarios. Es el que mejor conocemos, el que más nos afecta y el que mejor refleja la paradoja del título: indispensable y problemático al mismo tiempo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="container">
+    <div class="section-label">02 · Beneficios</div>
+    <h2 class="section-title">Lo que sí nos da</h2>
+    <div class="voz">
+      Seríamos deshonestos si solo habláramos de los riesgos. El teléfono móvil nos ha dado cosas reales y concretas, y nosotros las vivimos todos los días en la universidad. No se trata de ignorar eso, sino de entenderlo bien para poder hablar también de lo que cuesta.
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">🌐</div>
+        <h3>Comunicación sin fronteras</h3>
+        <p>Conecta personas en tiempo real sin importar la distancia. Para nosotros eso significa poder coordinar el proyecto, hablar con el docente y trabajar en equipo aunque no estemos en el mismo lugar.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">📚</div>
+        <h3>Acceso inmediato al conocimiento</h3>
+        <p>Repositorios académicos, plataformas educativas, bibliotecas digitales: todo disponible desde el teléfono. Eso cambió radicalmente la forma en que estudiamos y buscamos información.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">⚕️</div>
+        <h3>Avances médicos reales</h3>
+        <p>Las tecnologías electromagnéticas han hecho posibles diagnósticos más precisos y tratamientos menos invasivos. La resonancia magnética, por ejemplo, es uno de los avances médicos más importantes del siglo XX.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🏭</div>
+        <h3>Productividad e industria</h3>
+        <p>Automatizan procesos, mejoran la eficiencia productiva y hacen posible la Industria 4.0. Como futuros ingenieros de sistemas, esto nos interesa especialmente porque es parte de lo que vamos a diseñar.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🗺️</div>
+        <h3>Menor desigualdad de acceso</h3>
+        <p>Permiten que comunidades alejadas participen en la economía digital y accedan a servicios que antes eran impensables. La conectividad reduce brechas que de otra forma serían casi imposibles de cerrar.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🎓</div>
+        <h3>Herramienta universitaria real</h3>
+        <p>Lo usamos para coordinarnos, acceder a las plataformas de la universidad, entregar trabajos, investigar y aprender. Este proyecto mismo no habría sido posible sin él. Eso no lo podemos ignorar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RISKS -->
+<section id="risks">
+  <div class="container">
+    <div class="section-label">03 · Riesgos</div>
+    <h2 class="section-title">Lo que nos cuesta</h2>
+    <div class="voz">
+      Esta fue la parte que más nos hizo pensar. <strong>Jhonatan</strong> investigó el impacto social y psicológico, y lo que encontró fue incómodo porque nos describía a nosotros mismos. No es fácil reconocer que algo que usamos tanto también nos está afectando, pero es necesario para poder hacer algo al respecto.
+    </div>
+    <div class="risks-grid">
+      <div class="risk-card">
+        <div class="risk-icon">📵</div>
+        <h3>Dependencia tecnológica</h3>
+        <p>La nomofobia —el miedo a quedarse sin teléfono— es real. Ambos la hemos sentido. Esa incomodidad cuando no tenemos señal o se nos acaba la batería no es casualidad: es el resultado de años de uso constante que crean una dependencia difícil de ignorar.</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">🧠</div>
+        <h3>Nuestra concentración se ve afectada</h3>
+        <p>Lo notamos estudiando. El teléfono interrumpe, fragmenta la atención y hace más difícil mantener el foco. Los estudios que revisamos confirman lo que vivimos: el uso excesivo reduce la capacidad de atención sostenida y altera el sueño.</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">📶</div>
+        <h3>Exposición electromagnética continua</h3>
+        <p>La OMS reconoce que la exposición crónica a campos electromagnéticos de radiofrecuencia sigue siendo objeto de estudio. No hay certezas absolutas sobre los efectos a largo plazo, y eso por sí solo merece atención.</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">⚡</div>
+        <h3>Consumo energético enorme</h3>
+        <p>Las redes que hacen posible que nuestro teléfono funcione consumen cantidades masivas de electricidad. El sector TIC genera entre el 2% y el 4% de las emisiones globales de CO₂ al año. Eso es comparable a toda la aviación civil.</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">🔋</div>
+        <h3>Obsolescencia programada</h3>
+        <p>Los fabricantes acortan intencionalmente la vida útil de los dispositivos. El resultado es que cambiamos de teléfono cada dos o tres años, generando residuos electrónicos que muy pocas veces son reciclados correctamente.</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">👥</div>
+        <h3>Paradoja de la conexión</h3>
+        <p>El dispositivo hecho para conectarnos puede también aislarnos. Más tiempo mirando la pantalla suele significar menos tiempo construyendo relaciones reales. Es una contradicción que vivimos y que merece reflexión.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENVIRONMENT -->
+<section id="environment">
+  <div class="container">
+    <div class="section-label">04 · Impacto Ambiental</div>
+    <h2 class="section-title">El precio que no vemos</h2>
+    <div class="voz">
+      Esto fue lo que más nos sorprendió. Ninguno de los dos tenía en el radar el impacto ambiental del teléfono móvil con la misma claridad que otros temas. Cuando encontramos los datos, decidimos que tenía que tener un lugar central en este proyecto, porque es lo que menos se habla y lo que más necesitamos entender.
+    </div>
+    <div class="env-layout">
+      <div>
+        <div class="env-stat-bar">
+          <div class="label"><span>Residuos electrónicos reciclados correctamente</span><span>20%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:20%"></div></div>
+        </div>
+        <div class="env-stat-bar">
+          <div class="label"><span>Emisiones CO₂ del sector TIC (vs. aviación)</span><span>~igual</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:62%"></div></div>
+        </div>
+        <div class="env-stat-bar">
+          <div class="label"><span>Crecimiento anual del e-waste global</span><span>~3%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:30%"></div></div>
+        </div>
+        <div class="env-stat-bar">
+          <div class="label"><span>Elementos del periódico usados en un móvil</span><span>60+</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+        </div>
+        <div class="env-stat-bar">
+          <div class="label"><span>Agua aproximada para fabricar un teléfono</span><span>~13.000 L</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+      <div class="env-cards">
+        <div class="env-card">
+          <div class="env-card-icon">🏭</div>
+          <div class="env-card-text">
+            <h4>Fabricación que no vemos</h4>
+            <p>Producir un teléfono requiere litio, cobalto y tierras raras extraídos en procesos que devastan ecosistemas. El daño empieza mucho antes de que el teléfono llegue a nuestras manos.</p>
+          </div>
+        </div>
+        <div class="env-card">
+          <div class="env-card-icon">🗑️</div>
+          <div class="env-card-text">
+            <h4>50 millones de toneladas al año</h4>
+            <p>Eso genera el mundo en residuos electrónicos. Solo el 20% se recicla bien. El resto contamina suelos y fuentes de agua, muchas veces en países que no son donde se fabricaron esos dispositivos.</p>
+          </div>
+        </div>
+        <div class="env-card">
+          <div class="env-card-icon">🔋</div>
+          <div class="env-card-text">
+            <h4>Las baterías de litio</h4>
+            <p>Son un riesgo real de contaminación si no se gestionan correctamente y la mayoría no se gestionan correctamente. Tirar una batería a la basura normal debería ser algo del pasado.</p>
+          </div>
+        </div>
+        <div class="env-card">
+          <div class="env-card-icon">📡</div>
+          <div class="env-card-text">
+            <h4>La infraestructura que lo sostiene todo</h4>
+            <p>Torres de telecomunicaciones, centros de datos, redes 4G y 5G: todo consume energía, en su mayoría proveniente de fuentes no renovables. El costo energético de estar conectados es enorme.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHODOLOGY -->
+<section id="methodology">
+  <div class="container">
+    <div class="section-label">05 · Cómo trabajamos</div>
+    <h2 class="section-title">Nuestro proceso, paso a paso</h2>
+    <div class="voz">
+      No queremos solo presentar el resultado. Queremos contar cómo llegamos hasta acá, porque el proceso fue tan importante como el producto final. Estas son las seis fases que seguimos durante las dos semanas de trabajo.
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-week">Semana 1 · Días 1-2</div>
+          <h4>Investigación individual</h4>
+          <p>Cada uno investigó por su cuenta. Juan David se fue por los fundamentos técnicos del electromagnetismo y el impacto energético. Jhonatan investigó el impacto social, la dependencia tecnológica y los datos de uso entre universitarios. Partimos desde perspectivas distintas a propósito.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-week">Semana 1 · Días 3-4</div>
+          <h4>Socialización de lo que encontramos</h4>
+          <p>Nos reunimos por videollamada durante unos 45 minutos. Cada uno presentó su investigación al otro, compartiendo pantalla para mostrar las fuentes. Fue ahí donde se hizo evidente que nuestros enfoques diferentes eran una ventaja, no un problema.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-week">Semana 1 · Días 4-5</div>
+          <h4>Acuerdos y planificación</h4>
+          <p>Definimos la pregunta problema, las cinco metas del proyecto y cómo íbamos a distribuir las responsabilidades. También construimos el cronograma en Excel con fechas concretas para cada tarea. Sin eso, sabíamos que el tiempo se nos iba a ir sin que nos diéramos cuenta.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-week">Semana 1-2 · Días 5-7</div>
+          <h4>Redacción del documento Word</h4>
+          <p>Jhonatan lideró la redacción del documento académico y Juan David revisaba y aportaba desde la perspectiva técnica. Nos turnábamos el control del documento para que ninguno sintiera que era el trabajo de uno solo.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-week">Semana 2 · Días 8-10</div>
+          <h4>Diseño de esta infografía</h4>
+          <p>Juan David asumió el diseño y la codificación de esta Landing Page en HTML y CSS. Jhonatan revisaba el contenido de cada sección y retroalimentaba la organización visual. El resultado es este: una página que los dos construimos juntos.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <div class="step-week">Semana 2 · Días 11-14</div>
+          <h4>Conclusiones, revisión y entrega</h4>
+          <p>Nos reunimos para escribir las conclusiones juntos; luego revisamos los tres entregables completos para asegurarnos de que fueran coherentes entre sí y después de eso, entregamos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIONS -->
+<section id="conclusions">
+  <div class="container">
+    <div class="section-label">06 · Conclusiones</div>
+    <h2 class="section-title">Lo que nos llevamos</h2>
+    <div class="voz">
+      Estas no son conclusiones genéricas, son lo que nosotros, Juan David y Jhonatan, pensamos de verdad después de dos semanas investigando este tema, algunas nos incomodaron, otras nos dieron perspectiva.
+    </div>
+    <div class="conclusions-list">
+      <div class="conclusion-item">
+        <div class="conclusion-num">01</div>
+        <div class="conclusion-text">
+          <h4>No podemos vivir sin ellos, pero tampoco podemos ignorar lo que nos cuestan</h4>
+          <p>El teléfono móvil es indispensable en nuestra vida universitaria y eso no va a cambiar. Pero ese nivel de dependencia tiene un costo en salud, en concentración y en sostenibilidad ambiental que rara vez calculamos. Usarlo de manera más consciente no es una idea romántica; es algo concreto y necesario.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">02</div>
+        <div class="conclusion-text">
+          <h4>La dependencia tecnológica nos afecta más de lo que reconocemos</h4>
+          <p>Los dos tuvimos que ser honestos con nosotros mismos: usamos el teléfono más de lo necesario, y eso nos distrae. La nomofobia no es solo un concepto académico; es algo que reconocemos en nuestra propia experiencia. Nombrar eso fue el primer paso para pensar en cómo manejarlo mejor.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">03</div>
+        <div class="conclusion-text">
+          <h4>El impacto ambiental es urgente e invisible, y eso es exactamente el problema</h4>
+          <p>50 millones de toneladas de residuos electrónicos al año, minerales escasos extraídos en condiciones cuestionables, una huella de carbono comparable a la de la aviación civil. Todo eso existe detrás de un dispositivo que cabe en el bolsillo. Si no lo vemos, no podemos hacer nada al respecto.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">04</div>
+        <div class="conclusion-text">
+          <h4>Investigar desde perspectivas distintas dio un resultado mejor</h4>
+          <p>Que Juan David viniera del lado técnico y Jhonatan del lado social no fue un problema: fue lo que le dio profundidad al proyecto. Si los dos hubiéramos investigado lo mismo, habríamos tenido el doble de lo mismo. La diferencia de enfoques fue nuestra mayor fortaleza.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">05</div>
+        <div class="conclusion-text">
+          <h4>La pregunta que planteamos sigue abierta, y eso está bien</h4>
+          <p>No llegamos a una respuesta definitiva sobre cómo equilibrar los beneficios y los riesgos del teléfono móvil. Pero sí llegamos a entender mejor el problema. Y como futuros ingenieros de sistemas, sabemos que este tipo de preguntas van a acompañar toda nuestra carrera profesional.</p>
+        </div>
+      </div>
+      <div class="conclusion-item">
+        <div class="conclusion-num">06</div>
+        <div class="conclusion-text">
+          <h4>Este proyecto nos dejó más que una nota</h4>
+          <p>Aprendimos a investigar con fuentes confiables, a coordinar trabajo a distancia de forma efectiva, a distribuir responsabilidades sin que ninguno cargara más que el otro y a construir algo con calidad académica real. Eso vale más que cualquier calificación.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="container">
+    <div class="section-label">07 · Nosotros</div>
+    <h2 class="section-title" style="text-align:center">Quiénes somos</h2>
+    <p class="section-desc" style="margin: 0.5rem auto 3rem; text-align:center">
+      Estudiantes de Ingeniería de Sistemas · Fundación Universitaria del Área Andina
+    </p>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">JD</div>
+        <div class="team-name">Juan David Figueroa Bermúdez</div>
+        <div class="team-role">Ingeniería de Sistemas</div>
+        <p class="team-desc">Me encargué de investigar los fundamentos técnicos del electromagnetismo y de diseñar y codificar esta infografía en HTML y CSS. También hice el seguimiento del cronograma durante las dos semanas.</p>
+        <span class="team-tag">⚙️ Técnico & Diseño web</span>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">JH</div>
+        <div class="team-name">Jhonatan Herrera Cabrera</div>
+        <div class="team-role">Ingeniería de Sistemas</div>
+        <p class="team-desc">Investigué el impacto social y psicológico del uso del móvil y lideré la redacción académica del documento Word. También coordiné las reuniones y revisé el contenido de la infografía.</p>
+        <span class="team-tag">📝 Investigación & Redacción</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">⚡ Proyecto de Aula</div>
+  <p class="footer-sub">Los dispositivos electromagnéticos: un mal necesario del siglo XXI</p>
+  <div class="footer-divider"></div>
+  <p class="footer-copy">
+    Juan David Figueroa Bermúdez · Jhonatan Herrera Cabrera<br>
+    Ingeniería de Sistemas · Fundación Universitaria del Área Andina<br>
+    Semanas 7 y 8 del módulo · 2026
+  </p>
+</footer>
+
+</body>
+</html>
